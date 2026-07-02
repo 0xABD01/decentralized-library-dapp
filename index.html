@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bibliothèque Blockchain</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><text y='32' font-size='32'>📚</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script src="ethers.min.js"></script>
+</head>
+<body>
+
+  <!-- ── TOAST ─────────────────────────────────────────────────────── -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ── VIEW : CONNECT ────────────────────────────────────────────── -->
+  <div id="view-connect" class="view view-centered">
+    <div class="auth-card">
+      <div class="auth-logo">📚</div>
+      <h1>Bibliothèque Blockchain</h1>
+      <p class="auth-sub">Application décentralisée de gestion de livres</p>
+
+      <div class="connect-btns">
+        <button id="btnMetaMask"   class="btn btn-orange btn-full">🦊 Se connecter</button>
+        <button id="btnRegisterMM" class="btn btn-outline btn-full">✍️ Créer un compte</button>
+      </div>
+
+      <p id="connectError" class="msg-error hidden"></p>
+    </div>
+  </div>
+
+  <!-- ── VIEW : REGISTER ───────────────────────────────────────────── -->
+  <div id="view-register" class="view view-centered hidden">
+    <div class="auth-card">
+      <div class="auth-logo">✍️</div>
+      <h2>Créer un compte</h2>
+      <p class="auth-sub mono-small" id="regAddress"></p>
+      <div class="form-group">
+        <label>Nom d'utilisateur <span class="req">*</span></label>
+        <input id="regUsername" type="text" placeholder="Minimum 3 caractères">
+      </div>
+      <div class="form-group">
+        <label>Email <span class="opt">(optionnel)</span></label>
+        <input id="regEmail" type="email" placeholder="votre@email.com">
+      </div>
+      <button id="btnRegister" class="btn btn-primary btn-full">
+        Créer mon compte on-chain
+      </button>
+      <p id="registerError" class="msg-error hidden"></p>
+    </div>
+  </div>
+
+  <!-- ── VIEW : DASHBOARD ──────────────────────────────────────────── -->
+  <div id="view-dashboard" class="view view-dashboard hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">📚 <span>Bibliothèque</span></div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-label">Utilisateur</p>
+        <a class="nav-item active" data-tab="books"   href="#">📚 Tous les livres</a>
+        <a class="nav-item"        data-tab="mybooks" href="#">📖 Mes emprunts</a>
+        <a class="nav-item"        data-tab="profile" href="#">👤 Mon profil</a>
+
+        <p class="nav-label nav-admin hidden">Administration</p>
+        <a class="nav-item nav-admin hidden" data-tab="addbook" href="#">➕ Ajouter un livre</a>
+        <a class="nav-item nav-admin hidden" data-tab="users"   href="#">👥 Utilisateurs</a>
+        <a class="nav-item nav-admin hidden" data-tab="stats"   href="#">📊 Statistiques</a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="sb-user">
+          <div class="sb-avatar">👤</div>
+          <div>
+            <div id="sbName"    class="sb-name"></div>
+            <div id="sbAddr"    class="sb-addr"></div>
+            <div id="sbNetwork" class="sb-net"></div>
+          </div>
+        </div>
+        <button id="btnDisconnect" class="btn-link">↩ Déconnecter</button>
+      </div>
+    </aside>
+
+    <!-- Contenu principal -->
+    <div class="dash-body">
+      <header class="dash-header">
+        <h2 id="dashTitle">Tous les livres</h2>
+        <span id="dashBadge" class="badge hidden"></span>
+      </header>
+
+      <main class="dash-main">
+
+        <!-- Tab : Tous les livres -->
+        <div id="tab-books" class="tab-pane">
+          <div id="listBooks" class="books-grid"></div>
+        </div>
+
+        <!-- Tab : Mes emprunts -->
+        <div id="tab-mybooks" class="tab-pane hidden">
+          <div id="listMyBooks" class="books-grid"></div>
+        </div>
+
+        <!-- Tab : Profil -->
+        <div id="tab-profile" class="tab-pane hidden">
+          <div class="profile-card">
+            <div class="profile-icon">👤</div>
+            <h3 id="profName"></h3>
+            <p  id="profEmail" class="text-muted"></p>
+            <span id="profBadge" class="badge"></span>
+            <div class="profile-info">
+              <div class="info-row"><span>Adresse wallet</span><code id="profAddr"></code></div>
+              <div class="info-row"><span>Rôle</span><strong id="profRole"></strong></div>
+              <div class="info-row"><span>Livres empruntés</span><strong id="profCount">0</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab : Ajouter un livre (Admin) -->
+        <div id="tab-addbook" class="tab-pane hidden">
+          <div class="form-card">
+            <h3>Nouveau livre</h3>
+            <div class="form-group">
+              <label>Titre <span class="req">*</span></label>
+              <input id="inTitle"  type="text" placeholder="Titre du livre">
+            </div>
+            <div class="form-group">
+              <label>Auteur <span class="req">*</span></label>
+              <input id="inAuthor" type="text" placeholder="Nom de l'auteur">
+            </div>
+            <div class="form-group">
+              <label>Genre</label>
+              <input id="inGenre" type="text" placeholder="Roman, Science-fiction, Histoire…">
+            </div>
+            <button id="btnAddBook" class="btn btn-primary">Ajouter le livre</button>
+          </div>
+        </div>
+
+        <!-- Tab : Utilisateurs (Admin) -->
+        <div id="tab-users" class="tab-pane hidden">
+          <div id="listUsers"></div>
+        </div>
+
+        <!-- Tab : Statistiques (Admin) -->
+        <div id="tab-stats" class="tab-pane hidden">
+          <div id="statsGrid" class="stats-grid"></div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
